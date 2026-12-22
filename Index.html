@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#6c5ce7">
+<link rel="manifest" href="manifest.json">
+<title>Read English</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Comic Sans MS', 'Trebuchet MS', sans-serif; background: linear-gradient(160deg, #a29bfe, #74b9ff); min-height: 100vh; display: flex; justify-content: center; padding: 16px; }
+  .app { width: 100%; max-width: 520px; }
+  h1 { text-align: center; color: #fff; margin: 8px 0 4px; font-size: 28px; }
+  .sub { text-align: center; color: #fff; font-size: 13px; margin-bottom: 14px; }
+  .levels { display: flex; gap: 8px; justify-content: center; margin-bottom: 12px; }
+  .levels button { border: 0; padding: 8px 16px; border-radius: 20px; font-size: 15px; background: #ffffff88; cursor: pointer; font-family: inherit; }
+  .levels button.on { background: #fff; font-weight: bold; color: #6c5ce7; }
+  .card { background: #fff; border-radius: 20px; padding: 22px; min-height: 220px; box-shadow: 0 8px 24px #0003; }
+  .title { font-size: 22px; font-weight: bold; color: #6c5ce7; margin-bottom: 10px; }
+  .text { font-size: 24px; line-height: 1.5; color: #2d3436; }
+  .row { display: flex; gap: 10px; margin-top: 14px; }
+  .row button { flex: 1; border: 0; padding: 14px 8px; border-radius: 16px; font-size: 16px; font-weight: bold; color: #fff; cursor: pointer; font-family: inherit; }
+  .b1 { background: #00b894; } .b2 { background: #e17055; } .b3 { background: #fdcb6e; color: #2d3436 !important; }
+  .stars { text-align: center; color: #fff; margin-top: 14px; font-size: 20px; min-height: 30px; }
+  .count { text-align: center; color: #fff; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>📖 Read English</h1>
+  <div class="sub">Leitura em inglês</div>
+  <div class="levels">
+    <button id="easy" class="on">Easy</button>
+    <button id="medium">Medium</button>
+  </div>
+  <div class="card">
+    <div class="title" id="title">Hello!</div>
+    <div class="text" id="text">Tap a button to start reading.</div>
+  </div>
+  <div class="row">
+    <button class="b1" id="btnSentence">New sentence<br><small>Nova frase</small></button>
+    <button class="b2" id="btnText">New text<br><small>Novo texto</small></button>
+  </div>
+  <div class="row">
+    <button class="b3" id="btnSpeak">🔊 Read aloud<br><small>Ouvir</small></button>
+  </div>
+  <div class="count" id="count">Read: 0</div>
+  <div class="stars" id="stars"></div>
+</div>
+<script>
+const sentences = {
+  easy: [
+    "I have a red ball.", "The cat is on the bed.", "My dog likes to run.", "She eats an apple.",
+    "We play in the park.", "The sun is hot today.", "He has a blue bag.", "I like pizza and juice.",
+    "The bird can fly.", "My mom cooks dinner.", "Tom reads a book.", "It is a sunny day.",
+    "I see a big tree.", "The fish swims in the water.", "We go to school by bus."
+  ],
+  medium: [
+    "My best friend and I play soccer after school.", "Every Sunday, we visit my grandmother's house.",
+    "She wants to be a doctor when she grows up.", "It was raining, so we stayed home and watched a movie.",
+    "He is learning to play the guitar because he loves music.", "The library opens at nine o'clock in the morning.",
+    "I always brush my teeth before I go to bed.", "My sister has a small garden with many flowers.",
+    "Yesterday, I rode my bike to the supermarket.", "They are building a new playground near my house."
+  ]
+};
+const texts = {
+  easy: [
+    { t: "My Dog", b: "I have a dog. His name is Max. Max is big and brown. He likes to play with a ball. I love Max." },
+    { t: "A Day at School", b: "I go to school every day. I have a teacher and many friends. We read books and draw. I like my school." },
+    { t: "Pizza Night", b: "Today is pizza night. My dad makes the pizza. I put cheese on it. We eat together. It is so good!" },
+    { t: "The Rainy Day", b: "It is a rainy day. I cannot play outside. I stay at home and read a book. Then I drink hot chocolate." },
+    { t: "My Cat", b: "My cat is small and white. She sleeps on my bed. She drinks milk every morning. I like my cat." }
+  ],
+  medium: [
+    { t: "My Best Friend", b: "My best friend is called Lucas. We are in the same class and we sit next to each other. After school, we play video games or ride our bikes. He always makes me laugh." },
+    { t: "The Weekend", b: "On Saturday, I woke up late and ate pancakes for breakfast. In the afternoon, my cousins came to my house. We played in the yard until it got dark. It was a great weekend." },
+    { t: "A Trip to the Beach", b: "Last summer, my family went to the beach. The water was warm and the sand was soft. I built a big sand castle with my brother. When we went home, I was tired but very happy." },
+    { t: "My Favorite Animal", b: "My favorite animal is the dolphin. Dolphins are very smart and friendly. They live in the ocean and they can jump high out of the water. One day, I want to see a dolphin in real life." },
+    { t: "The Lost Umbrella", b: "It was a cloudy morning, and Ana took her yellow umbrella to school. At lunch, she could not find it anywhere. After class, she looked in the classroom and found it under her desk. She smiled and went home." }
+  ]
+};
+let level = 'easy', last = { s: -1, t: -1 }, read = 0;
+const $ = id => document.getElementById(id);
+function pick(arr, key) { let i; do { i = Math.floor(Math.random() * arr.length); } while (i === last[key] && arr.length > 1); last[key] = i; return arr[i]; }
+function done() { read++; $('count').textContent = 'Read: ' + read; if (read % 5 === 0) { $('stars').textContent = '⭐'.repeat(read / 5) + ' Great job!'; } }
+$('btnSentence').onclick = () => { $('title').textContent = 'Sentence'; $('text').textContent = pick(sentences[level], 's'); done(); };
+$('btnText').onclick = () => { const x = pick(texts[level], 't'); $('title').textContent = x.t; $('text').textContent = x.b; done(); };
+$('btnSpeak').onclick = () => { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance($('title').textContent + '. ' + $('text').textContent); u.lang = 'en-US'; u.rate = 0.85; speechSynthesis.speak(u); };
+$('easy').onclick = () => { level = 'easy'; $('easy').className = 'on'; $('medium').className = ''; };
+$('medium').onclick = () => { level = 'medium'; $('medium').className = 'on'; $('easy').className = ''; };
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
